@@ -105,3 +105,66 @@ algunas veces da con isntancia a o b.
 ![alt text](image-10.png)
 
 
+## ACtividades
+
+# Actividad 1: análisis del balanceo
+
+### ¿Qué instancia respondió primero?
+
+La primera respuesta fue generada por la **instancia A**.
+
+### ¿El balanceador alternó entre ambas instancias?
+
+Sí. El **Application Load Balancer (ALB)** distribuyó las solicitudes entre las instancias A y B, demostrando el funcionamiento del balanceo de carga.
+
+### ¿Qué información permite confirmar que hay más de una instancia activa?
+
+La página web muestra información como el **nombre de la instancia**, el **Instance ID** y la **Availability Zone**, lo que permite identificar cuál instancia respondió a cada solicitud y comprobar que ambas se encuentran activas.
+
+### ¿Qué papel cumple el Target Group?
+
+El **Target Group** agrupa las instancias EC2 registradas y permite que el **Application Load Balancer** dirija las solicitudes únicamente hacia las instancias disponibles y saludables.
+
+### ¿Qué papel cumplen los health checks?
+
+Los **health checks** verifican periódicamente el estado de las instancias. Si una instancia deja de responder correctamente, el balanceador deja de enviarle tráfico y redirige las solicitudes a las instancias que permanecen saludables.
+
+### ¿Por qué el usuario no necesita conocer las IP públicas de las instancias?
+
+Porque el usuario accede únicamente al **DNS del Application Load Balancer**. El balanceador se encarga de distribuir automáticamente las solicitudes entre las instancias disponibles, sin que el usuario necesite conocer las direcciones IP de cada servidor.
+
+
+
+# Simulación de falla
+
+verificando que paro una isntancia:
+
+![alt text](image-11.png)
+
+
+Y ahora solo la isntancia b es la que responde, ya que apagamos la a.
+
+![alt text](image-12.png)
+
+
+# Actividad 2: Análisis de falla
+
+### ¿Qué ocurrió cuando se detuvo la instancia A?
+
+Cuando la instancia A dejó de estar disponible, los **health checks** del Load Balancer detectaron que ya no respondía correctamente. Como resultado, la instancia fue marcada como no saludable y dejó de recibir nuevas solicitudes.
+
+### ¿El sistema completo dejó de estar disponible?
+
+No. El sistema continuó funcionando porque la instancia B permanecía activa y saludable. El Load Balancer pudo seguir atendiendo las solicitudes utilizando la instancia disponible, demostrando la capacidad de recuperación de la arquitectura.
+
+### ¿Qué hizo el Load Balancer cuando detectó la falla?
+
+Cuando detectó que la instancia A no superaba los **health checks**, el Load Balancer dejó de enviarle tráfico y redirigió las solicitudes hacia la instancia B, que continuaba funcionando correctamente.
+
+### ¿Qué diferencia habría si solo existiera una instancia?
+
+Si la arquitectura tuviera únicamente una instancia, esa instancia representaría un único punto de falla. Al detenerse o presentar problemas, la aplicación quedaría fuera de servicio, perdiendo disponibilidad y capacidad de recuperación.
+
+### ¿Qué atributo de calidad mejora esta arquitectura?
+
+Esta arquitectura mejora principalmente el atributo de **alta disponibilidad**, ya que incorpora redundancia y permite que el sistema continúe operativo incluso cuando uno de sus componentes presenta una falla.
