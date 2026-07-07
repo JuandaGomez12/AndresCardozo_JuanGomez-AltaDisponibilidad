@@ -188,3 +188,78 @@ Porque permite mantener la disponibilidad del servicio sin que el usuario tenga 
 
 Una limitación es que esta arquitectura no reemplaza automáticamente una instancia que queda completamente fuera de servicio. Si una instancia falla de manera permanente, sería necesario recuperarla manualmente o implementar servicios adicionales como **Auto Scaling** para crear nuevas instancias automáticamente.
 
+## Discusión: alta disponibilidad vs recuperación automática
+La arquitectura implementada mejora la disponibilidad porque el sistema puede seguir
+respondiendo aunque una instancia falle.
+Sin embargo, todavía tiene una limitación:
+Si una instancia falla, el balanceador deja de enviarle tráfico, pero no crea una nueva instancia
+automáticamente.
+Para lograr recuperación automática se necesitaría agregar:
+Launch Template
+Auto Scaling Group
+Políticas de reemplazo
+Health checks integrados con ELB
+Amazon EC2 Auto Scaling puede integrarse con Elastic Load Balancing para que el
+Auto Scaling Group use health checks del balanceador y reemplace instancias que se
+reporten como no saludables.
+En AWS Academy, esta parte puede depender de los permisos disponibles. Por eso,
+en este laboratorio se deja como extensión opcional.
+
+
+# Validación arquitectónica
+
+| Elemento | Función en la arquitectura |
+|---|---|
+| **EC2 instancia A** | Servidor web que aloja la aplicación y procesa solicitudes recibidas desde el Load Balancer. Representa uno de los nodos disponibles dentro de la arquitectura de alta disponibilidad. |
+| **EC2 instancia B** | Servidor web adicional que proporciona redundancia. Permite continuar atendiendo solicitudes cuando la instancia A presenta una falla. |
+| **Application Load Balancer** | Punto de entrada para los usuarios. Recibe las solicitudes HTTP y distribuye el tráfico entre las instancias registradas según su estado de salud. |
+| **Target Group** | Agrupa las instancias EC2 que reciben tráfico del Load Balancer y define la configuración de comunicación, como protocolo, puerto y health checks. |
+| **Health Check** | Mecanismo que verifica periódicamente si las instancias responden correctamente. Permite identificar servidores no disponibles y evitar enviarles tráfico. |
+| **Security Group del ALB** | Controla el acceso al Load Balancer permitiendo recibir tráfico HTTP desde Internet y comunicarse con los destinos configurados. |
+| **Security Group de EC2** | Protege las instancias permitiendo únicamente el tráfico necesario, como las solicitudes provenientes del Security Group del Load Balancer. |
+| **Zonas de disponibilidad** | Permiten distribuir las instancias en diferentes zonas dentro de AWS, reduciendo el riesgo de interrupción por fallas en una única zona y mejorando la disponibilidad del sistema.
+
+
+# Actividad 4: Propuesta de mejora
+
+A partir de la arquitectura implementada en el laboratorio, una versión preparada para producción requeriría agregar mecanismos adicionales de automatización, seguridad, monitoreo y tolerancia a fallos.
+
+## ¿Cómo agregaría recuperación automática?
+
+Se implementaría un **Auto Scaling Group (ASG)** para administrar las instancias EC2 automáticamente. De esta manera, si una instancia falla o deja de responder a los health checks, AWS podría reemplazarla automáticamente por una nueva instancia saludable. Además, permitiría aumentar o reducir la cantidad de servidores según la demanda de la aplicación.
+
+## ¿Cómo protegería las instancias para que no sean públicas?
+
+Las instancias EC2 se colocarían en **subredes privadas**, eliminando la exposición directa a Internet. El acceso a la aplicación sería únicamente a través del **Application Load Balancer**, ubicado en subredes públicas. Los Security Groups se configurarían siguiendo el principio de mínimo privilegio, permitiendo únicamente las comunicaciones necesarias entre componentes.
+
+## ¿Cómo agregaría HTTPS?
+
+Se configuraría un certificado digital mediante **AWS Certificate Manager (ACM)** y se agregaría un listener HTTPS (puerto 443) en el Application Load Balancer. De esta forma, la comunicación entre los usuarios y la aplicación estaría cifrada, protegiendo la información transmitida.
+
+## ¿Cómo registraría logs y métricas?
+
+Se utilizarían servicios como **Amazon CloudWatch** para recopilar métricas del sistema, monitorear el rendimiento de las instancias, registrar errores y generar alertas cuando ocurra algún problema. También se podrían almacenar logs de la aplicación y del Load Balancer para facilitar el análisis y la solución de incidentes.
+
+## ¿Cómo manejaría despliegues sin caída?
+
+Se implementaría una estrategia de despliegue progresivo, como **Blue/Green Deployment** o **Rolling Deployment**, donde las nuevas versiones se implementan gradualmente mientras la versión actual continúa atendiendo usuarios. Esto permite actualizar la aplicación reduciendo o eliminando tiempos de indisponibilidad.
+
+## ¿Qué componentes agregaría para una base de datos altamente disponible?
+
+Se utilizaría un servicio administrado como **Amazon RDS** con configuración Multi-AZ para mantener una réplica sincronizada en otra zona de disponibilidad. Esto permitiría recuperar la base de datos automáticamente ante fallos de infraestructura y mejorar la disponibilidad del sistema.
+
+## Resumen de la arquitectura mejorada
+
+La arquitectura de producción incluiría:
+
+- Application Load Balancer con HTTPS.
+- Auto Scaling Group para recuperación y escalabilidad automática.
+- Instancias EC2 en subredes privadas.
+- Security Groups con acceso restringido.
+- CloudWatch para monitoreo y alertas.
+- Despliegues Blue/Green o Rolling.
+- Amazon RDS Multi-AZ para una base de datos altamente disponible.
+
+Esta evolución permitiría pasar de una arquitectura básica de alta disponibilidad a una solución más robusta, segura, escalable y preparada para ambientes productivos.
+
+
