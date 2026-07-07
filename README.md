@@ -168,3 +168,23 @@ Si la arquitectura tuviera únicamente una instancia, esa instancia representar�
 ### ¿Qué atributo de calidad mejora esta arquitectura?
 
 Esta arquitectura mejora principalmente el atributo de **alta disponibilidad**, ya que incorpora redundancia y permite que el sistema continúe operativo incluso cuando uno de sus componentes presenta una falla.
+
+
+# Actividad 3: Análisis de recuperación
+
+### ¿Qué ocurrió cuando la instancia A volvió a estar saludable?
+
+Cuando la instancia A volvió a responder correctamente a los **health checks**, el Load Balancer detectó que la instancia estaba disponible nuevamente y la incorporó al grupo de destinos activos.
+
+### ¿El balanceador volvió a enviarle tráfico?
+
+Sí. Después de que la instancia A recuperó su estado saludable, el **Application Load Balancer** volvió a distribuir solicitudes entre ambas instancias, permitiendo nuevamente el balanceo de carga.
+
+### ¿Por qué es importante que la recuperación sea automática desde el punto de vista del usuario?
+
+Porque permite mantener la disponibilidad del servicio sin que el usuario tenga que realizar ninguna acción ni notar los cambios internos de la infraestructura. La recuperación automática reduce las interrupciones y mejora la experiencia del usuario final.
+
+### ¿Qué limitaciones tiene esta arquitectura si la instancia no se reinicia manualmente?
+
+Una limitación es que esta arquitectura no reemplaza automáticamente una instancia que queda completamente fuera de servicio. Si una instancia falla de manera permanente, sería necesario recuperarla manualmente o implementar servicios adicionales como **Auto Scaling** para crear nuevas instancias automáticamente.
+
