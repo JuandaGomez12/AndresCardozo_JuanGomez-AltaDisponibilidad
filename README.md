@@ -263,3 +263,6 @@ La arquitectura de producción incluiría:
 Esta evolución permitiría pasar de una arquitectura básica de alta disponibilidad a una solución más robusta, segura, escalable y preparada para ambientes productivos.
 
 
+## Diagrama de arquitectura 
+
+![alt text](image-13.png)
